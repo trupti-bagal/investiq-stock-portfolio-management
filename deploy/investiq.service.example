@@ -1,0 +1,30 @@
+# systemd unit for a Linux public deployment.
+# Install at /etc/systemd/system/investiq.service after adjusting paths/user.
+# The .env file must be private (chmod 600) and must never be committed.
+
+[Unit]
+Description=InvestIQ Flask API (Gunicorn)
+After=network-online.target mysqld.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=investiq
+Group=investiq
+WorkingDirectory=/srv/investiq/backend
+EnvironmentFile=/srv/investiq/backend/.env
+ExecStart=/srv/investiq/backend/venv/bin/gunicorn \
+  --bind 127.0.0.1:5000 \
+  --workers 2 \
+  --threads 4 \
+  --timeout 60 \
+  --access-logfile - \
+  --error-logfile - \
+  wsgi:app
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
